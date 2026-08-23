@@ -1,0 +1,1103 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SATUR — mapa programu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;800&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --ink:#0E1F2B;
+  --ink-2:#1C3A4E;
+  --paper:#EDF1F4;
+  --card:#FFFFFF;
+  --line:#1C6FA8;
+  --amber:#D4941F;
+  --green:#2A8460;
+  --red:#BE4038;
+  --muted:#6B7A85;
+  --rule:#C9D4DC;
+  --shadow:0 1px 2px rgba(14,31,43,.08), 0 6px 18px rgba(14,31,43,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,sans-serif;
+  font-size:15px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.disp{font-family:"Archivo",system-ui,sans-serif;letter-spacing:-.02em}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+
+/* ---------- header / departure board ---------- */
+header{
+  background:var(--ink);
+  color:#fff;
+  padding:22px 24px 0;
+}
+.masthead{display:flex;flex-wrap:wrap;align-items:baseline;gap:14px;max-width:1500px;margin:0 auto}
+header h1{font-size:26px;font-weight:800;margin:0}
+header .sub{color:#8FA9B8;font-size:13px}
+.lines{
+  display:flex;gap:2px;overflow-x:auto;max-width:1500px;margin:18px auto 0;
+  scrollbar-width:none;
+}
+.lines::-webkit-scrollbar{display:none}
+.linebtn{
+  appearance:none;border:0;cursor:pointer;white-space:nowrap;
+  background:rgba(255,255,255,.07);color:#C6D6E0;
+  font-family:"Archivo",sans-serif;font-weight:600;font-size:13px;letter-spacing:.01em;
+  padding:11px 16px;border-radius:6px 6px 0 0;display:flex;align-items:center;gap:9px;
+  transition:background .15s,color .15s;
+}
+.linebtn:hover{background:rgba(255,255,255,.13);color:#fff}
+.linebtn[aria-selected="true"]{background:var(--paper);color:var(--ink)}
+.linebtn .dot{width:9px;height:9px;border-radius:50%;flex:none}
+.linebtn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+/* ---------- layer intro ---------- */
+.wrap{max-width:1500px;margin:0 auto;padding:0 24px}
+.intro{padding:22px 0 6px;max-width:760px}
+.intro h2{font-size:19px;margin:0 0 6px}
+.intro p{margin:0;color:var(--ink-2);font-size:14.5px}
+.hint{color:var(--muted);font-size:12.5px;margin-top:10px}
+
+/* ---------- canvas ---------- */
+.scroller{overflow-x:auto;padding:14px 0 34px}
+.canvas{position:relative}
+.canvas svg{position:absolute;inset:0;overflow:visible;pointer-events:none}
+
+.elab{
+  position:absolute;transform:translate(-50%,-50%);background:var(--paper);
+  font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.02em;
+  color:var(--ink-2);padding:2px 6px;border-radius:4px;border:1px solid var(--rule);
+  white-space:nowrap;pointer-events:none;
+}
+.node{
+  position:absolute;background:var(--card);border-radius:9px;
+  padding:9px 11px;box-shadow:var(--shadow);cursor:pointer;
+  border:1px solid var(--rule);border-left:4px solid var(--rule);
+  text-align:left;font:inherit;color:inherit;
+  transition:transform .12s, box-shadow .12s;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.node:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(14,31,43,.12),0 14px 34px rgba(14,31,43,.10)}
+.node:focus-visible{outline:2px solid var(--line);outline-offset:3px}
+.node .lab{font-size:13px;font-weight:500;line-height:1.28}
+.node .kick{
+  font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:4px;
+}
+.node.phase{
+  background:var(--ink);color:#fff;border-color:var(--ink);border-left-color:var(--ink);
+  align-items:center;text-align:center;
+}
+.node.phase .lab{font-family:"Archivo",sans-serif;font-weight:600;font-size:13px}
+.node.phase .kick{color:#7E9AAB}
+.node.concept{border-left-color:var(--line)}
+.node.usecase{border-left-color:var(--green);background:#F1F8F4}
+.node.question{border-left-color:var(--amber);background:#FDF6E8}
+.node.decision{border-left-color:var(--red);background:#FCF1F0}
+.node.data{border-left-color:var(--muted);background:#F4F6F8}
+.node.process{border-left-color:var(--line);background:#EEF5FA}
+.node.group{
+  background:rgba(28,111,168,.055);border:1.5px dashed rgba(28,111,168,.55);
+  border-left:1.5px dashed rgba(28,111,168,.55);box-shadow:none;
+  justify-content:flex-start;align-items:flex-start;padding:8px 12px;
+}
+.node.group .lab{font-family:"Archivo",sans-serif;font-weight:600;font-size:12.5px;color:#14506F;max-width:62%}
+.node.hub{background:var(--ink-2);color:#fff;border-color:var(--ink-2);border-left-color:var(--amber);align-items:center;text-align:center}
+.node.hub .kick{color:#8FB3C6}
+.node .flag{
+  position:absolute;top:-7px;right:-7px;width:16px;height:16px;border-radius:50%;
+  font:600 10px/16px "IBM Plex Mono",monospace;text-align:center;color:#fff;
+}
+.flag.f-red{background:var(--red)}
+.flag.f-amber{background:var(--amber)}
+.flag.f-green{background:var(--green)}
+
+/* ---------- drawer ---------- */
+.scrim{position:fixed;inset:0;background:rgba(14,31,43,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;width:min(430px,100%);background:var(--card);
+  z-index:50;transform:translateX(102%);transition:transform .24s cubic-bezier(.3,.8,.4,1);
+  box-shadow:-10px 0 40px rgba(14,31,43,.18);display:flex;flex-direction:column;
+}
+.drawer.on{transform:none}
+.drawer header{background:var(--ink);padding:20px 22px}
+.drawer header h3{margin:6px 0 0;font-size:19px;font-weight:700;color:#fff}
+.drawer .body{padding:20px 22px 40px;overflow-y:auto}
+.drawer .close{
+  position:absolute;top:14px;right:14px;background:rgba(255,255,255,.12);border:0;color:#fff;
+  width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1
+}
+.drawer .close:hover{background:rgba(255,255,255,.24)}
+.field{margin-bottom:18px}
+.field h4{
+  margin:0 0 5px;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted);font-weight:600
+}
+.field p{margin:0;font-size:14.5px;color:var(--ink-2)}
+.field.pojem p{background:#F4F6F8;border-radius:7px;padding:11px 13px;font-size:13.5px}
+.field.q p{border-left:3px solid var(--amber);padding-left:11px}
+.field.ex p{border-left:3px solid var(--green);padding-left:11px}
+table.ludia{border-collapse:collapse;width:100%}
+table.ludia td{padding:5px 0;font-size:13.5px;color:var(--ink-2);border-bottom:1px solid var(--rule);vertical-align:top}
+table.ludia td:first-child{width:44%;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding-right:10px}
+ul.pod{margin:0;padding:0;list-style:none}
+ul.pod li{border-left:3px solid var(--line);padding:2px 0 2px 11px;margin-bottom:11px}
+ul.pod li strong{display:block;font-size:13.5px;font-weight:600}
+ul.pod li span{display:block;font-size:13px;color:var(--muted);margin-top:2px;line-height:1.35}
+ol.fazy{margin:0;padding-left:18px}
+ol.fazy li{font-size:13.5px;color:var(--ink-2);margin-bottom:9px;line-height:1.35}
+ol.fazy li em{display:block;font-style:normal;font-family:"IBM Plex Mono",monospace;
+  font-size:10.5px;color:var(--muted);margin-top:2px}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tag{
+  font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;
+  background:var(--paper);color:var(--ink-2);padding:3px 7px;border-radius:4px;border:1px solid var(--rule)
+}
+.empty{color:var(--muted);font-size:13.5px;padding:40px 0}
+
+/* ---------- legend ---------- */
+.legend{border-top:1px solid var(--rule);padding:16px 0 46px;display:flex;flex-wrap:wrap;gap:20px}
+.legend div{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-2)}
+.swatch{width:13px;height:13px;border-radius:3px;border-left:4px solid}
+
+@media (max-width:700px){
+  header h1{font-size:21px}
+  .wrap{padding:0 14px}
+  .drawer{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header>
+  <div class="masthead">
+    <h1>SATUR — mapa programu</h1>
+    <span class="sub">CRM · dáta · analytika · AI &nbsp;·&nbsp; jeden program, päť pohľadov</span>
+  </div>
+  <div class="lines" role="tablist" id="lines"></div>
+</header>
+
+<div class="wrap">
+  <div class="intro" id="intro"></div>
+  <div class="scroller"><div class="canvas" id="canvas"></div></div>
+  <div class="legend">
+    <div><span class="swatch" style="background:#fff;border-left-color:#1C6FA8"></span> koncept / téma</div>
+    <div><span class="swatch" style="background:#F1F8F4;border-left-color:#2A8460"></span> use case (príklad)</div>
+    <div><span class="swatch" style="background:#FDF6E8;border-left-color:#D4941F"></span> otvorená otázka</div>
+  </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <header>
+    <button class="close" id="close" aria-label="Zavrieť">✕</button>
+    <span class="kick mono" id="dKick" style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#8FA9B8"></span>
+    <h3 id="dTitle"></h3>
+  </header>
+  <div class="body" id="dBody"></div>
+</aside>
+
+<script>
+/* =========================================================================
+   OBSAH MAPY — toto je jediné, čo treba upravovať, keď pribudne nová vec.
+   node: {id, kind, x, y, w, h, kick, label, detail:{co, priklad, otazka, kto, status, tags}}
+   kind: phase | hub | concept | usecase | question | decision | data | process
+   status: 'green' | 'amber' | 'red'  (voliteľné — kreslí bodku v rohu)
+   edge: {f: idOd, t: idDo, dash:true}
+   ========================================================================= */
+
+const P = 168, GAP = 16;
+const px = i => 20 + i*(P+GAP);
+const spanW = n => n*P + (n-1)*GAP;
+
+const FAZY = ['Povedomie','Prieskum a porovnanie','Rozhodnutie / booking','Pred príchodom','Príchod',
+              'Pobyt','Odchod','Po odchode','Vernosť'];
+
+const FAZA_CO = [
+ 'Kto sa o nás zaujíma ešte predtým, než vie, že pôjde na dovolenku.',
+ 'Čo hľadá, s čím to porovnáva a čo nenašiel.',
+ 'Čo ho presvedčilo alebo zastavilo tesne pred nákupom.',
+ 'Čo si ešte dokúpi a čo potrebuje vedieť pred odletom.',
+ 'Či prebehol transfer a ubytovanie bez problému.',
+ 'Ako sa má na mieste — kým je ešte možné zasiahnuť.',
+ 'Či odchádza spokojný alebo s nevyriešeným problémom.',
+ 'Ako to hodnotí a čo nám to hovorí o produkte.',
+ 'Kedy a či sa vráti — a čo mu ponúknuť ako prvé.'];
+const FAZA_PR = [
+ 'Efektivitu TV a rádia vieme merať len nepriamo — koreláciou so zvýšenou aktivitou na webe.',
+ 'Vyhľadávanie bez výsledku je stratený dopyt, ktorý dnes zmizne bez stopy.',
+ 'Z 982 košíkov je 12 označených ako predaných. To je problém záznamu, nie modelu.',
+ 'Ryanair predáva doplnky až po kúpe letenky — vtedy je klient najochotnejší.',
+ 'Neskorý transfer je najlacnejšia možná príležitosť na servisné zotavenie.',
+ 'Problém zachytený na 2. deň sa dá vyriešiť. Ten istý v dotazníku sa už len eviduje.',
+ 'Krátky emocionálny dotazník ihneď po ceste vs. detailný s odstupom.',
+ 'Môj Názor — 8 typov dotazníkov, každý s vlastným stromom otázok.',
+ 'Lojálni klienti, ktorí čakajú na novú sezónu, sa dajú osloviť priamo a zmerať.'];
+const FAZA_OT = [
+ 'Komu vlastne hovoríme? Bez prvej segmentácie je brandová komunikácia jeden odkaz pre všetkých.',
+ 'Logujeme zero-result vyhľadávania a vieme ich spojiť s neskorším nákupom?',
+ 'Kde presne sa zapisuje výsledok kontaktu?',
+ 'Vieme, čo bolo ponúknuté a odmietnuté, verzus čo sa nikdy neponúklo?',
+ 'Máme z príchodu akýkoľvek dátový bod okrem sťažnosti?',
+ 'Je celý pobyt slepé miesto medzi odletom a dotazníkom?',
+ 'Meriame odchod vôbec, alebo ho zlievame s „po odchode“?',
+ 'Je NPS jediná otázka porovnateľná naprieč všetkými 8 dotazníkmi?',
+ 'Koľko „nových“ klientov sú v skutočnosti navrátilci so zmeneným e-mailom?'];
+const FAZA_KTO = ['Marketing','Web / produkt','Predaj + CC','Predaj','Servis','Servis / delegáti','Servis','Produkt','CRM'];
+const FAZA_ST  = ['red','amber','red','red','red','red','amber','green','amber'];
+
+/* ---------------- LINKA B — zákaznícka cesta ---------------- */
+const Y_HUB=20, Y_FAZA=104, Y_DATA=178, Y_CO=282, Y_UC=428, Y_UC2=574, Y_STR=720, Y_STR2=842, Y_PRE=964;
+
+const B_nodes = [{
+  id:'metoda', kind:'concept', x:20+spanW(5)+GAP, y:Y_HUB, w:spanW(4), h:60, kick:'ako tento zoznam vznikol',
+  label:'Use casy nezbierame z technológie. Zbierame ich z rozhovorov o rozhodnutiach.',
+  detail:{co:'Začalo sa rozhovormi s business ownermi jednotlivých oddelení. Nie otázkou „aké tabuľky máme v databáze“ ani „aký model by sme mohli postaviť“, ale otázkou: aké rozhodnutie dnes robíme zle alebo bez dostatočných informácií?',
+    priklad:'Marketing rieši, koho osloviť, kedy, akou ponukou a cez aký kanál. Predaj rieši, ktorému leadu zavolať a koho sa oplatí reaktivovať. Call centrum rieši kapacitu, SLA a čo klienti najčastejšie riešia. Pobočky riešia, komu venovať osobnú pozornosť. Manažment chce vedieť, ktoré aktivity reálne prinášajú peniaze a ktoré len dobre vyzerajú v reporte.',
+    otazka:'Pri každom use case sa potom ide o úroveň nižšie: čo presne chceme predikovať alebo merať? Aké rozhodnutie to zmení? Aké dáta na to treba, na akej granularite, za aké obdobie a ako často? Kde tie dáta dnes existujú? Ako ich spojíme s konkrétnym zákazníkom? A čo je výsledok — dashboard, informácia v CRM, automatická kampaň, skóre, alert alebo model?',
+    kto:'Maťo Fedor',
+    pojem:'Bez tohto kroku vie IT postaviť technicky perfektnú databázu, ktorá neodpovedá na otázky, ktoré firma reálne rieši. Preto sa začína od rozhodnutia, nie od dát.',
+    tags:['metóda']}
+},{
+  id:'ciel', kind:'hub', x:20, y:Y_HUB, w:spanW(5), h:60, kick:'prečo to celé robíme',
+  label:'Cieľ: nájsť rozhodnutia, ktoré dnes robíme naslepo',
+  detail:{co:'Dôraz je na definovaní rozhodnutia, ktoré má analytika podporiť. Nie na výbere algoritmu.',
+    priklad:'„Ktorý lead volať ako ďalší?“ je rozhodnutie. „Lead scoring“ je len nástroj, ktorý ho obsluhuje.',
+    otazka:'Táto linka ukazuje dve veci naraz: aké dáta o klientovi zbierame v ktorej fáze, a aké use casy z nich vieme postaviť. Čítaj ju zhora nadol.',
+    kto:'Všetci', tags:['prvý princíp']}
+}];
+
+FAZY.forEach((f,i)=>B_nodes.push({
+  id:'f'+i, kind:'phase', x:px(i), y:Y_FAZA, w:P, h:56, kick:'fáza '+(i+1), label:f,
+  detail:{co:FAZA_CO[i], priklad:FAZA_PR[i], otazka:FAZA_OT[i], kto:FAZA_KTO[i], tags:['zákaznícka cesta']}
+}));
+
+const B_extra = [
+  /* ============ PÁS 1 — AKÉ DÁTA O KLIENTOVI TU ZBIERAME ============ */
+  {id:'d0', kind:'concept', col:0, y:Y_DATA, h:78, label:'Brandové kampane, TV, Facebook',
+   d:{co:'Zatiaľ nič o konkrétnom človeku — len zásah a reakcia publika.',
+      priklad:'Nárast návštevnosti webu počas TV kampane. Reakcie a dosah brandových kampaní na Facebooku.',
+      otazka:'Toto je jediná fáza, kde nemáme individuálne dáta. Vieme aspoň nepriamo spojiť kampaň s neskorším nárastom?',
+      kto:'Marketing', tags:['dáta']}},
+  {id:'d1', kind:'concept', col:1, y:Y_DATA, h:78, label:'Web + SALESmanago (newslettery, bannery, kliky)',
+   d:{co:'Prvé individuálne správanie: čo klient hľadal, čo si pozrel, na čo klikol v newsletteri alebo banneri.',
+      priklad:'Vyhľadávania, filtre, zobrazené hotely, porovnania. Zo SALESmanaga otvorenia, kliky a reakcie na kampane.',
+      otazka:'Web a SALESmanago dnes vidia toho istého človeka pod dvoma rôznymi identitami. Kedy sa spoja?',
+      kto:'Web + marketing', tags:['dáta']}},
+  {id:'d2', kind:'concept', col:2, y:Y_DATA, h:78, label:'Web + SALESmanago + Magic (pobočky)',
+   d:{co:'Tu sa prvýkrát stretávajú tri zdroje: online správanie, marketingová reakcia a samotná rezervácia.',
+      priklad:'Z Magicu vidíme, ktorí klienti rezervujú cez pobočky, cez ktorú pobočku a cez ktorého predajcu.',
+      otazka:'Rezervácia cez pobočku a predchádzajúce správanie na webe sú dnes dva oddelené príbehy toho istého klienta.',
+      kto:'Predaj + web', tags:['dáta']}},
+  {id:'d3', kind:'concept', col:3, y:Y_DATA, h:78, label:'Hovory a e-mailová komunikácia',
+   d:{co:'S čím klient zápasí, aké problémy rieši, čo chce vedieť pred cestou.',
+      priklad:'Otázky na batožinu, transfer, doklady, zmeny v rezervácii. Dnes to zostáva v hlave operátora alebo v e-maile.',
+      otazka:'Tieto otázky sú zároveň najlepší podklad pre znalostnú bázu a pre predcestový obsah. Zbierame ich systematicky?',
+      kto:'Call centrum', tags:['dáta']}},
+  {id:'d4', kind:'concept', col:4, y:Y_DATA, h:78, label:'Delegáti a sprievodcovia na mieste',
+   d:{co:'Jediný zdroj informácií z destinácie. Dnes prevažne ústny a nezaznamenaný.',
+      priklad:'Ako prebehol transfer, či bola izba pripravená, prvý dojem klienta.',
+      otazka:'Existuje spôsob, ako delegát niečo zaznamená? Ak nie, celá fáza príchodu je pre nás neviditeľná.',
+      kto:'Servis / delegáti', tags:['dáta']}},
+  {id:'d5', kind:'concept', col:5, y:Y_DATA, h:78, label:'Delegáti a animátori počas pobytu',
+   d:{co:'Priebežné signály z miesta — problémy, sťažnosti, zmeny, atmosféra.',
+      priklad:'Animátor vidí, ktoré rodiny sa zapájajú a ktoré nie. To je informácia o produkte aj o klientovi.',
+      otazka:'Ako sa dostane poznatok delegáta do systému? A kto by naň reagoval, kým je klient ešte na mieste?',
+      kto:'Servis / delegáti', tags:['dáta']}},
+  {id:'d6', kind:'concept', col:6, y:Y_DATA, h:78, label:'Delegáti a animátori pri odchode',
+   d:{co:'Ten istý zdroj ako počas pobytu, ale v momente, keď má klient najsilnejšiu emóciu.',
+      priklad:'Rozlúčkový kontakt pri transfere na letisko je posledná príležitosť zachytiť dojem naživo.',
+      otazka:'Vieme odlíšiť dojem pri odchode od hodnotenia s odstupom? Sú to dve rôzne veci.',
+      kto:'Servis / delegáti', tags:['dáta']}},
+  {id:'d7', kind:'concept', col:7, y:Y_DATA, h:78, label:'Dotazníky Môj Názor',
+   d:{co:'Najlepšie štruktúrované dáta, aké dnes o klientovi máme.',
+      priklad:'8 typov dotazníkov, hodnotenia hotela, delegáta, dopravy, stravy, izby, lokality, plus voľný text.',
+      otazka:'NPS je jediná otázka porovnateľná naprieč všetkými 8 dotazníkmi. Vie to každý, kto pracuje so „skóre spokojnosti“?',
+      kto:'Produkt', tags:['dáta','Môj Názor']}},
+  {id:'d8', kind:'concept', col:8, y:Y_DATA, h:78, label:'Dotazníky + nepredajná komunikácia',
+   d:{co:'Okrem dotazníkov sem patrí komunikácia, ktorej cieľom nie je ďalší nákup, ale budovanie vzťahu a dôvery.',
+      priklad:'Obsah, ktorý má hodnotu sám o sebe — tipy, príbehy, praktické informácie o destináciách, kde klient bol alebo kam sa chystá.',
+      otazka:'Ako meriame účinok komunikácie, ktorej cieľom nie je konverzia? Bez odpovede na to sa nepredajný obsah vždy zoškrtá ako prvý.',
+      kto:'Marketing + CRM', tags:['dáta','retencia']}},
+
+  /* ============ PÁS 2 — ČO CHCEME VEDIEŤ / ČO VIEME UROBIŤ ============ */
+  {id:'b1', kind:'concept', col:0, y:Y_CO, h:130, label:'Kto sa o nás zaujíma — ešte pred menom a e-mailom',
+   d:{co:'Anonymné správanie: vyhľadávania, destinácie, filtre, zariadenie, zdroj. Zatiaľ bez identity.',
+      priklad:'Efektivitu TV a rádia vieme merať len nepriamo — koreláciou so zvýšenou aktivitou na webe.',
+      otazka:'Máme anonymné ID, ktoré prežije až po prihlásenie? Ak nie, celá fáza povedomia zostane neprepojiteľná.',
+      kto:'Marketing + web', tags:['identita']}},
+  {id:'b2', kind:'concept', col:1, y:Y_CO, h:130, label:'Čo klient hľadá práve teraz — a čo nenašiel',
+   d:{co:'Vyhľadávania, filtre, zobrazené hotely, porovnania, termíny, letisko, rozpočet, zloženie rodiny.',
+      priklad:'Zero-result search = stratený dopyt. Dnes zmizne bez stopy.',
+      otazka:'Logujeme vyhľadávania, ktoré nič nevrátili? A vieme ich spojiť s neskorším nákupom?',
+      kto:'Web / produkt', tags:['stratený dopyt','preferencie']}},
+  {id:'b3', kind:'concept', col:2, y:Y_CO, h:130, label:'Prečo nakoniec kúpil alebo nekúpil',
+   d:{co:'Košík, ponuka, hovor, námietka, konkurenčná ponuka, cena, dostupnosť.',
+      priklad:'Z 982 košíkov je 12 označených ako predaných (1,2 %), pričom konverzia z navolávania sa uvádza 5-7 % a analýza košíkov ukázala okolo 30 %. Tri čísla pre tú istú vec.',
+      otazka:'Kde presne sa zapisuje výsledok kontaktu? Bez toho sa nedá natrénovať žiadny model.',
+      kto:'Predaj + CC', tags:['outcome','blocker']}},
+  {id:'b4', kind:'concept', col:3, y:Y_CO, h:130, label:'Ako klientovi pomôcť pred cestou — a čo si ešte dokúpi',
+   d:{co:'Dve veci naraz. Prvá: čo klientovi uľahčí cestu — checklist „čo si zbaliť“, praktické informácie o destinácii, pripomienka dokladov a transferu, počasie, zvyky. Druhá: čo si ešte dokúpi — poistenie, transfer, výlety, upgrade izby, batožina, parkovanie.',
+      priklad:'Praktický obsah funguje ako lead magnet aj ako služba naraz. Model aeroliniek: doplnky sa ponúkajú až po kúpe, keď je klient rozhodnutý.',
+      otazka:'Toto je jediná fáza, kde vieme presne, kam klient ide a kedy. Prečo je to zároveň fáza, kde mu posielame najmenej?',
+      kto:'Predaj / marketing',
+      pojem:'Lead magnet: obsah, ktorý má hodnotu sám o sebe, aj keď si klient nič nekúpi. Buduje dôveru a udržiava vzťah medzi dvoma nákupmi.',
+      tags:['pred cestou','upsell','obsah']}},
+  {id:'b5', kind:'concept', col:4, y:Y_CO, h:130, label:'Ako prebehol príchod — a či vieme zasiahnuť ešte dnes',
+   d:{co:'Prvé hodiny na mieste rozhodujú o tóne celej dovolenky. Dnes o nich nevieme nič, kým nepríde sťažnosť.',
+      priklad:'Meškajúci transfer, izba nie je pripravená, iná izba než čakal. Všetko sa dá riešiť do hodiny — ak sa o tom dozvieme.',
+      otazka:'Stačila by jedna otázka v deň príchodu. Kto by na ňu reagoval a do akého času?',
+      kto:'Servis / delegáti',
+      pojem:'Servisné zotavenie (service recovery): dobre vyriešený problém často zanechá spokojnejšieho klienta, než keby problém vôbec nenastal. Podmienkou je, že sa o ňom dozvieme včas.',
+      tags:['príchod']}},
+  {id:'b6', kind:'concept', col:5, y:Y_CO, h:130, label:'Ako sa má klient počas pobytu',
+   d:{co:'Kontakty s delegátom, problémy na mieste, sťažnosti, zmeny, zapojenie do programu.',
+      priklad:'Problém zachytený na 2. deň pobytu sa dá vyriešiť. Ten istý problém v dotazníku po návrate sa už len eviduje.',
+      otazka:'Je celý pobyt slepé miesto medzi odletom a dotazníkom?',
+      kto:'Servis / delegáti', tags:['pobyt']}},
+  {id:'b7', kind:'concept', col:6, y:Y_CO, h:130, label:'Čo sa klientovi honí hlavou pri odchode',
+   d:{co:'Odchod je moment, keď má klient dovolenku ešte v tele, ale už ju hodnotí. Emócia je najsilnejšia a trvá najkratšie.',
+      priklad:'Rozlúčkový kontakt pri transfere na letisko je posledná príležitosť zachytiť dojem naživo.',
+      otazka:'Kde presne klienta zastihneme — na letisku, v autobuse, v aplikácii? A kto výstupy spracuje?',
+      kto:'Servis',
+      pojem:'Peak-end pravidlo: človek si zážitok pamätá podľa najsilnejšieho momentu a podľa konca. Odchod je ten koniec — preto váži viac než priemerný deň pobytu.',
+      tags:['odchod','emócia']}},
+  {id:'b8', kind:'concept', col:7, y:Y_CO, h:130, label:'Ako to hodnotí a čo nám tým hovorí o produkte',
+   d:{co:'Štruktúrovaná spätná väzba z 8 typov dotazníkov, každý s vlastným stromom otázok podľa typu zájazdu.',
+      priklad:'Hodnotenia hotela, delegáta, dopravy, stravy, izby, lokality + voľný text.',
+      otazka:'Uzatvára sa slučka späť do predaja a do nákupu produktu, alebo hodnotenie končí ako report?',
+      kto:'Produkt', tags:['Môj Názor']}},
+  {id:'b9', kind:'concept', col:8, y:Y_CO, h:130, label:'Kedy sa vráti — a ako s ním byť v kontakte medzitým',
+   d:{co:'Recency, frekvencia, hodnota, opakovaná destinácia či hotel, sezónnosť, dĺžka pauzy. A vzťah medzi dvoma dovolenkami.',
+      priklad:'Identifikovaná skupina lojálnych klientov čakajúcich na novú sezónu — dá sa osloviť priamo a zmerať výsledok.',
+      otazka:'Ak si klient zmení e-mail, dnes z neho spravíme nového zákazníka. Koľko „nováčikov“ sú v skutočnosti navrátilci?',
+      kto:'CRM / marketing', tags:['identita','RFM']}},
+
+  /* ============ PÁS 3 — USE CASY ============ */
+  {id:'u0a', kind:'usecase', col:0, y:Y_UC, h:130, label:'Prvá segmentácia klientov',
+   d:{co:'Rozdeliť ľudí do skupín podľa toho, ako sa správajú a čo kupujú — ešte predtým, než na nich čokoľvek zacielime.',
+      priklad:'Rodiny s deťmi, adults only, heavy users poznávacích zájazdov, prvonákupcovia. Skupiny sa dajú objaviť z dát, nemusíme si ich vymyslieť dopredu.',
+      otazka:'Podľa čoho segmentovať — podľa produktu, ktorý si kúpili, alebo podľa toho, ako sa rozhodujú? Sú to dve rôzne mapy tých istých ľudí.',
+      kto:'CRM + marketing',
+      pojem:'Segmentácia: rozdelenie zákazníkov do skupín, ktoré sa medzi sebou správajú odlišne. Zmysel má len vtedy, keď sa každej skupine dá povedať alebo ponúknuť niečo iné.',
+      tags:['segmentácia','základ']}},
+
+  {id:'u1', kind:'usecase', col:1, y:Y_UC, h:130, label:'Behaviorálny lead scoring',
+   d:{co:'Ktorý lead prioritizovať? Predaj má veľa leadov a málo behaviorálneho kontextu.',
+      priklad:'Use case #13. Potrebuje web eventy, sessions, košík, CRM, hovory a históriu bookingov.',
+      otazka:'Granularita: zákazník alebo lead × aktuálny čas. Máme sessions napojené na customer ID?',
+      kto:'Predaj',
+      pojem:'Lead scoring: každému záujemcovi sa priradí číslo, ktoré hovorí, aká je šanca, že kúpi. Predajca potom volá zhora nadol namiesto podľa poradia v zozname.',
+      tags:['#13']}},
+  {id:'u2', kind:'usecase', col:2, y:Y_UC, h:130, label:'CART → PURCHASE do 7 dní',
+   d:{co:'Prvý praktický ML projekt. Binárna klasifikácia: skončí tento košík nákupom?',
+      priklad:'Pozorovacia jednotka = 1 košík v momente predikcie. Baseline logistická regresia, potom gradient boosting.',
+      otazka:'Bez zaznamenaného výsledku nemáme cieľovú premennú. Toto je blocker, nie ML úloha.',
+      kto:'Predaj + dáta', tags:['#31']}},
+  {id:'u3', kind:'usecase', col:3, y:Y_UC, h:130, label:'Upsell propensity',
+   d:{co:'Ktorý upgrade je pre klienta pravdepodobne relevantný? Dnes sa rovnaký ponúka všetkým.',
+      priklad:'Use case #37. Potrebuje historické upgrady plus atribúty klienta a produktu.',
+      otazka:'Vieme rozlíšiť „odmietol“ od „nikdy nevidel“? Bez toho model nemá čo učiť.',
+      kto:'Predaj',
+      pojem:'Propensity: pravdepodobnosť, že klient urobí konkrétnu vec — napríklad si dokúpi poistenie. Nie je to istota, je to poradie, koho osloviť ako prvého.',
+      tags:['#37']}},
+  {id:'u7', kind:'usecase', col:4, y:Y_UC, h:130, label:'Niečo navyše pre platinových klientov pri príchode',
+   d:{co:'Príchod je jediné miesto, kde sa dá dať prémiovému klientovi niečo hmatateľné bez veľkých nákladov.',
+      priklad:'Uvítanie menom, prednostný transfer, informácia delegátovi, že prichádza platinový klient. Pri prémiových klientoch rozhoduje osobný vzťah, nie značka.',
+      otazka:'Delegát dnes nevie, kto z autobusu je platinový. Ako sa mu tá informácia dostane do ruky a kto ju tam pošle?',
+      kto:'Servis + predaj', tags:['platinoví']}},
+  {id:'u8', kind:'usecase', col:5, y:Y_UC, h:130, label:'Zásah počas pobytu, kým sa to dá ešte zachrániť',
+   d:{co:'Krátka otázka v polovici pobytu s možnosťou napísať delegátovi.',
+      priklad:'„Je všetko v poriadku?“ — jedna otázka, dve tlačidlá, voľné pole.',
+      otazka:'Kto by na odpovede reagoval a do akého času? Bez odpovede na toto je zbieranie spätnej väzby počas pobytu horšie než žiadne.',
+      kto:'Servis / delegáti', tags:['pobyt']}},
+  {id:'u9', kind:'usecase', col:6, y:Y_UC, h:130, label:'Hot & Cold dotazník',
+   d:{co:'Dva rôzne dotazníky pre dva rôzne účely. „Hot“ — krátky a emocionálny, ihneď po zážitku. „Cold“ — dlhší a detailný, s odstupom času.',
+      priklad:'Hot: dve otázky pri odchode, kým je dojem čerstvý. Cold: Môj Názor po návrate, keď už klient hodnotí racionálne.',
+      otazka:'Kto spracúva výstupy z týchto dotazníkov? Táto otázka zaznela na stretnutí a zatiaľ nemá odpoveď — a bez nej sa oplatí radšej nezbierať.',
+      kto:'Servis + produkt', tags:['dotazníky','odchod']}},
+  {id:'u5', kind:'usecase', col:7, y:Y_UC, h:130, label:'Lost demand z hovorov a webu',
+   d:{co:'„Nemáme / vypredané“ po hovore zmizne. Aký inventory má produkt nakúpiť?',
+      priklad:'Use case #67 + #68. Spája zero-result search s neúspešnými hovormi.',
+      otazka:'Ktoré demand gaps sú ekonomicky významné — a kto to rozhodnutie dnes robí?',
+      kto:'Produkt / nákup',
+      pojem:'Lost demand (stratený dopyt): to, čo si klient chcel kúpiť a my sme to nemali. Neobjaví sa v žiadnom predajnom reporte, lebo predaj sa neuskutočnil.',
+      tags:['#67','#68']}},
+  {id:'u6', kind:'usecase', col:8, y:Y_UC, h:130, label:'Churn a win-back',
+   d:{co:'Hodnotní klienti potichu zmiznú. Koho sa oplatí reaktivovať?',
+      priklad:'Use case #85 + #86. Široké reaktivačné kampane plytvajú kontaktmi.',
+      otazka:'Čo je vôbec „churn“ v cestovke, kde je normálne cestovať raz za dva roky? Definícia je biznis rozhodnutie, nie modelovacie.',
+      kto:'CRM',
+      pojem:'Churn: odchod klienta. V cestovke sa nedá spoznať podľa „zrušil predplatné“ — musíme si sami určiť, po akej dlhej pauze považujeme klienta za strateného.',
+      tags:['#85','#86']}},
+
+  /* ============ PÁS 4 — ĎALŠIE USE CASY ============ */
+  {id:'u0b', kind:'usecase', col:0, y:Y_UC2, h:120, label:'Aká brandová komunikácia komu',
+   d:{co:'Keď máme skupiny, ďalšia otázka je, čím osloviť ktorú z nich — ešte predtým, než klient vôbec začne hľadať.',
+      priklad:'Rodine s malými deťmi hovorí niečo iné než páru bez detí alebo klientovi, ktorý každý rok chodí na poznávačku do exotiky.',
+      otazka:'Ako zmeriame, či to fungovalo, keď v tejto fáze ešte nie je konverzia? To je tá istá otázka ako pri 5 % rozpočtu na brand.',
+      kto:'Marketing', tags:['brand','cielenie']}},
+
+  {id:'u1b', kind:'usecase', col:1, y:Y_UC2, h:120, label:'Personalizovaná ponuka — čo komu poslať, aby kúpil',
+   d:{co:'Klient už hľadá. Otázka je, čo mu ukázať alebo poslať, aby sa zvýšila šanca, že to dotiahne do nákupu.',
+      priklad:'Alternatívna destinácia, keď hľadaná nie je dostupná. Pripomienka hotela, ktorý si pozeral trikrát. Iný termín v rovnakom rozpočte.',
+      otazka:'Personalizácia dnes funguje až pri opustenom košíku — teda na konci. Čo je najskorší moment, kde sa dá zasiahnuť zmysluplne?',
+      kto:'Marketing + web', tags:['personalizácia','konverzia']}},
+
+  {id:'u4', kind:'usecase', col:2, y:Y_UC2, h:120, label:'Klasifikácia dôvodu hovoru',
+   d:{co:'Predajné, servisné a reklamačné hovory sú dnes zmiešané. Najprv klasifikuj, potom podmienene extrahuj.',
+      priklad:'Use case #44. Jedna primárna a jedna sekundárna klasifikácia na hovor.',
+      otazka:'Potrebuje transkripty na úrovni výpovede. Týždenný agregát z Daktely to neumožní.',
+      kto:'CC / dáta', tags:['#44','Daktela']}},
+  {id:'u10', kind:'usecase', col:3, y:Y_UC2, h:120, label:'Predcestový balík — checklist a praktické info',
+   d:{co:'Automatická séria e-mailov naviazaná na destináciu a dátum odletu.',
+      priklad:'„Čo si zbaliť na Island“, pripomienka dokladov, počasie v termíne, transfer, miestne zvyky. Obsah, ktorý klient reálne otvorí.',
+      otazka:'Vieme to poskladať z dát, ktoré už máme — destinácia a dátum sú v Magicu. Čo nám teda bráni začať?',
+      kto:'Marketing + produkt', tags:['obsah','automatizácia']}},
+
+  /* ============ PÁS 5 a 6 — STRATEGICKÉ TÉMY ============ */
+  {id:'s_top', kind:'concept', col:0, span:1, y:Y_STR, h:96, label:'„Top of Mind“ — osloviť skôr, než klient vie, že službu bude potrebovať',
+   d:{co:'Cielenie v čase, keď klient ešte nehľadá. Najdrahšia a najhoršie merateľná fáza — a zároveň tá, kde sa rozhoduje o značke.',
+      priklad:'Vplyv influencerov a zľavových kódov na vstupné body segmentov. V lete sa má komunikovať fáza zvažovania, nie tvrdý predaj.',
+      otazka:'Návrh: 5 % rozpočtu na brand a merať parametre, ktoré nie sú priamou konverziou. Aké to majú byť parametre?',
+      kto:'Marketing', tags:['stratégia']}},
+  {id:'s_ret', kind:'concept', col:1, span:2, y:Y_STR, h:96, label:'Retencia vs. akvizícia — dve rôzne stratégie, nie jedna',
+   d:{co:'Je potrebné rozlišovať medzi stratégiami pre akvizíciu a pre retenciu. Miešajú sa v rozpočte aj v kampaniach.',
+      priklad:'Lacný prvý booking môže privádzať dlhodobo málo hodnotných zákazníkov — preto sa optimalizuje na LTV, nie na CPA.',
+      otazka:'Vieme dnes vôbec označiť, či je booking od nového alebo existujúceho klienta? Bez identity nie.',
+      kto:'Marketing + CRM',
+      pojem:'LTV (lifetime value): koľko nám klient prinesie za celý čas, čo s nami cestuje — nie za jeden zájazd. Mení to, koľko sa oplatí zaplatiť za jeho získanie.',
+      tags:['stratégia','#5']}},
+  {id:'s_seg', kind:'concept', col:3, span:2, y:Y_STR, h:96, label:'Segmentácia klientov — podľa správania, nie podľa firemných kategórií',
+   d:{co:'Prirodzené skupiny sa objavujú zhlukovaním. Firemné segmenty sú často len to, čo sme si kedysi vymysleli.',
+      priklad:'Segmenty poznávačiek: stredná Európa, Európa, exotika — každý s iným nákupným správaním. Dve navrhované cieľové skupiny pre mailing: poznávačky za 3 roky a pobytové za 12 mesiacov.',
+      otazka:'Prekrývajú sa klienti poznávacích a pobytových zájazdov? A klienti Satur vs. Zážitky Plus? 50 % klientov generuje 80 % tržieb.',
+      kto:'CRM + analytika', tags:['#89']}},
+  {id:'s_pers', kind:'concept', col:5, span:2, y:Y_STR, h:96, label:'Automatizácia a personalizácia ponúk podľa správania a preferencií',
+   d:{co:'Cieľ je, aby ponuka vychádzala z toho, čo klient robil, nie z toho, čo práve posielame všetkým.',
+      priklad:'Ponúkanie alternatívnych destinácií, keď hľadaná nie je dostupná. Automatizovaná kampaň: žiadosť o spätnú väzbu po návrate.',
+      otazka:'Personalizácia dnes funguje len pri opustenom košíku. Čo presne má automatizovaný e-mail zahŕňať a na akých dátach bude stáť?',
+      kto:'Marketing + predaj', tags:['personalizácia']}},
+  {id:'s_obsah', kind:'concept', col:7, span:2, y:Y_STR, h:96, label:'Hodnotnejší obsah v e-mailoch — dôvod otvoriť, nie len zľava',
+   d:{co:'E-mail, ktorý má hodnotu aj bez nákupu, udržiava vzťah medzi dvoma dovolenkami.',
+      priklad:'Praktický obsah typu „čo si zbaliť na Island“ funguje ako lead magnet. Plán „365 activity“ — kontinuálny obsah počas celého roka s týždennými témami.',
+      otazka:'Pravidlo 3+1 dnes bráni posielaniu hodnotného obsahu. Open rate je 30-34 %, ale otvárateľnosť podľa dní a časov sa nemeria. Kto pravidlo prehodnotí?',
+      kto:'Marketing', tags:['obsah']}},
+
+  {id:'s_brand', kind:'concept', col:0, span:2, y:Y_STR2, h:96, label:'Brand building vs. performance — dnes takmer len priamy predaj',
+   d:{co:'Marketing sa sústredí na priamy predaj — „tento týždeň jablká, budúci hrušky“. To vytvára rezistenciu aj pri vysokej otvárateľnosti.',
+      priklad:'Open rate je 30-34 %, čo je dobré číslo. Napriek tomu obsah naráža, lebo je stále predajný.',
+      otazka:'Ako zmeriame návratnosť brandu, keď sa neprejaví priamou konverziou?',
+      kto:'Marketing', tags:['brand']}},
+  {id:'s_cyklus', kind:'concept', col:2, span:2, y:Y_STR2, h:96, label:'Časovanie tvrdého predaja podľa typu klienta a jeho finančných cyklov',
+   d:{co:'Rovnaká ponuka v rovnaký čas všetkým ignoruje, kedy má klient reálne peniaze a kedy sa rozhoduje.',
+      priklad:'Poznávačky do strednej Európy, Európy a exotiky majú odlišné nákupné správanie aj dĺžku plánovania.',
+      otazka:'Vieme dnes k segmentu priradiť typické okno rozhodovania? Bez toho je časovanie odhad.',
+      kto:'Marketing + predaj', tags:['timing']}},
+  {id:'s_platinum', kind:'question', col:4, span:2, y:Y_STR2, h:96, label:'Platinoví a zlatí zákazníci — chýba vlastník aj jednotná definícia',
+   d:{co:'Príznak platinového zákazníka existuje a pobočky ho vidia. Manažment k tým dátam nemá prístup a definíciu nikto nevlastní.',
+      priklad:'Ten istý druh problému ako pri definícii zákazníka: rozhodnutie beží v systéme, len ho nikto nezapísal.',
+      otazka:'Zistiť na 100 %, ako systém platinových identifikuje. Potom: koľko ich bolo tento rok neaktívnych?',
+      kto:'nepridelené', tags:['definícia']}},
+  {id:'s_konzultant', kind:'concept', col:6, span:3, y:Y_STR2, h:96, label:'Z booking agentov travel konzultanti s vlastným kmeňom zákazníkov',
+   d:{co:'Cieľ je naučiť pobočkárov viesť prieskumné hovory a viesť si vlastný kmeň klientov, nie len odbaviť rezerváciu.',
+      priklad:'Pri prémiových klientoch rozhoduje osobný vzťah s konzultantom, nie značka. To je zároveň argument, prečo musí byť profil klienta viditeľný na pobočke.',
+      otazka:'Ak si konzultant vedie vlastný kmeň, kde ten kmeň žije? V hlave, v Exceli, alebo v CRM?',
+      kto:'Predaj', tags:['pobočky']}},
+
+];
+
+const B_all = B_nodes.concat(B_extra.map(n=>({
+  id:n.id, kind:n.kind, x:px(n.col), y:n.y, w:spanW(n.span||1), h:n.h,
+  kick: n.y===Y_DATA ? 'aké dáta tu zbierame'
+      : n.y===Y_CO ? 'čo chceme vedieť / čo vieme urobiť'
+      : (n.y===Y_UC||n.y===Y_UC2) ? (n.kind==='question'?'otvorená otázka':'use case')
+      : 'strategická téma',
+  label:n.label, detail:n.d
+})));
+
+const B_edges=[];
+const at=(y,col)=>B_extra.find(m=>m.y===y && m.col===col);
+B_extra.forEach(n=>{
+  if(n.y===Y_DATA) B_edges.push({f:'f'+n.col, t:n.id});
+  if(n.y===Y_CO){ const p=at(Y_DATA,n.col); B_edges.push({f:p?p.id:'f'+n.col, t:n.id}); }
+  if(n.y===Y_UC){ const p=at(Y_CO,n.col); B_edges.push({f:p?p.id:'f'+n.col, t:n.id}); }
+  if(n.y===Y_UC2){ const p=at(Y_UC,n.col); B_edges.push({f:p?p.id:'f'+n.col, t:n.id}); }
+  if(n.y===Y_STR||n.y===Y_STR2) B_edges.push({f:'f'+n.col, t:n.id, dash:true});
+  if(n.y===Y_PRE){
+    B_edges.push({f:'f'+n.col, t:n.id, dash:true});
+    B_edges.push({f:'f'+(n.col+(n.span||1)-1), t:n.id, dash:true});
+  }
+});
+
+/* ---------------- LINKA D — dátová veda ---------------- */
+const D_nodes = [
+ {id:'d0', kind:'hub', x:560, y:20, w:260, h:64, kick:'začni vždy tu', label:'Aké rozhodnutie sa má zlepšiť?',
+  d:{co:'Toto je jediná otázka, ktorou sa začína. Nie „aký algoritmus použijeme“.',
+     priklad:'„Ktorý lead volať ako ďalší?“ je rozhodnutie. „Lead scoring“ je len nástroj.',
+     otazka:'Ak na túto otázku nikto nevie odpovedať jednou vetou, use case sa nezapisuje.',
+     kto:'Biznis vlastník', tags:['prvý princíp']}},
+
+ {id:'d1', kind:'process', x:60, y:160, w:220, h:74, kick:'nesupervizované',
+  label:'Existujú prirodzené skupiny ľudí? — objavovanie bez zadaného cieľa',
+  d:{co:'Nehovoríme algoritmu, čo má hľadať. Pýtame sa: existujú v našich dátach prirodzené skupiny ľudí, ktoré sa správajú podobne — a o ktorých sme doteraz nevedeli?',
+     priklad:'Prirodzené skupiny správania — rodiny 2+2, adults only, heavy users poznávacích zájazdov.',
+     otazka:'Prekrývajú sa klienti poznávacích a pobytových zájazdov? A Satur vs. Zážitky Plus?',
+     kto:'Analytika', tags:['clustering']}},
+
+ {id:'d2', kind:'process', x:320, y:160, w:220, h:74, kick:'supervizované — klasifikácia',
+  label:'Predikcia kategórie alebo áno/nie',
+  d:{co:'Máme historické príklady s výsledkom a učíme model výsledok predpovedať.',
+     priklad:'Kúpi klient? Zruší? Nevráti sa? Kúpi si poistenie?',
+     otazka:'Každý takýto model potrebuje zapísaný výsledok v histórii. Máme ho?',
+     kto:'Analytika', tags:['#31','#85']}},
+
+ {id:'d3', kind:'process', x:580, y:160, w:220, h:74, kick:'supervizované — regresia',
+  label:'Predikcia čísla',
+  d:{co:'To isté, len výstupom nie je kategória ale hodnota.',
+     priklad:'Budúca LTV, očakávaná hodnota bookingu, očakávaná marža.',
+     otazka:'Marža si vyžaduje priame náklady a provízie na úrovni bookingu. Odkiaľ ich berieme?',
+     kto:'Analytika', tags:['#84']}},
+
+ {id:'d4', kind:'process', x:840, y:160, w:220, h:74, kick:'ranking',
+  label:'Odporúčanie — čo ukázať ako prvé',
+  d:{co:'Neodpovedá áno/nie, ale zoraďuje kandidátov.',
+     priklad:'Next-best hotel, next-best offer. Jednotka pozorovania: zákazník × kandidátska ponuka × čas.',
+     otazka:'Bez logu expozície ponúk model nerozlíši „odmietol“ od „nikdy nevidel“.',
+     kto:'Produkt / web', status:'red', tags:['#34','expozícia']}},
+
+ {id:'d5', kind:'process', x:1100, y:160, w:220, h:74, kick:'kauzálne / uplift',
+  label:'Čo sa stane PRETOŽE zasiahneme',
+  d:{co:'Iná otázka než „kto kúpi“. Pýta sa „kto kúpi, lebo sme zavolali“.',
+     priklad:'Meta a Google si pripisujú o 20–30 % viac konverzií, než reálne spôsobili.',
+     otazka:'Potrebuje log intervencií a kontrolnú skupinu. Vieme si dovoliť nechať skupinu bez zásahu?',
+     kto:'Marketing', status:'red', tags:['#4','incrementalita']}},
+
+ {id:'l1', kind:'concept', x:60,  y:330, w:200, h:58, kick:'1', label:'Existujú prirodzené skupiny?',
+  d:{co:'Zhlukovanie na správaní, nie na firemných kategóriách.', priklad:'„Existuje skupina, ktorá porovnáva 6+ hotelov a kupuje neskoro?“', otazka:'Sú naše dnešné segmenty definované firmou alebo správaním?', kto:'Analytika', tags:['#89']}},
+ {id:'l2', kind:'concept', x:290, y:330, w:200, h:58, kick:'2', label:'Interpretuj ho s biznisom',
+  d:{co:'Algoritmus dá skupiny, nie mená. Mená im dáva biznis.', priklad:'Skupina 3 = „rodiny čakajúce na early booking“.', otazka:'Kto zo Satura vie tieto skupiny pomenovať?', kto:'Predaj + marketing', tags:[]}},
+ {id:'l3', kind:'concept', x:520, y:330, w:200, h:58, kick:'3', label:'Nájdi podobných (lookalike)',
+  d:{co:'Keď segment vieme pomenovať, vieme hľadať klientov, ktorí sa naň podobajú.', priklad:'Nájdi ďalších s profilom heavy usera poznávacích zájazdov.', otazka:'Na akej sade atribútov meriame podobnosť?', kto:'Analytika', tags:['similarity']}},
+ {id:'l4', kind:'concept', x:750, y:330, w:200, h:58, kick:'4', label:'Sprav z toho cieľ',
+  d:{co:'Objavený segment sa stáva cieľovou premennou pre supervizovaný model.', priklad:'„Bude tento nový klient patriť do skupiny 3?“', otazka:'Toto je most medzi nesupervizovaným a supervizovaným. Chápe ho tím?', kto:'Analytika', tags:[]}},
+ {id:'l5', kind:'concept', x:980, y:330, w:200, h:58, kick:'5', label:'Otestuj na nových klientoch',
+  d:{co:'Model sa validuje na dátach, ktoré nevidel.', priklad:'A/B test navolávania: interné vs. externé call centrum na segmente lojálnych.', otazka:'Kto rozhodne, že test skončil a čo z neho vyplýva?', kto:'Predaj', tags:['A/B']}},
+ {id:'l6', kind:'question', x:1210, y:330, w:200, h:58, kick:'6', label:'Meriame a validujeme — a ideme znova',
+  d:{co:'Analytika nie je projekt s koncom. Je to cyklus.', priklad:'Presne to isté hovorí CRISP-DM na ďalšej linke.', otazka:'Máme dohodnuté, ako často sa model prehodnocuje?', kto:'Analytika', tags:['iterácia']}},
+];
+const D_edges = [
+ {f:'d0',t:'d1'},{f:'d0',t:'d2'},{f:'d0',t:'d3'},{f:'d0',t:'d4'},{f:'d0',t:'d5'},
+ {f:'l1',t:'l2'},{f:'l2',t:'l3'},{f:'l3',t:'l4'},{f:'l4',t:'l5'},{f:'l5',t:'l6'},
+ {f:'d1',t:'l1',dash:true},{f:'l4',t:'d2',dash:true},
+];
+
+/* ---------------- LINKA C — CRISP-DM ---------------- */
+const C_nodes = [
+ {id:'c1', kind:'process', x:80, y:40,  w:250, h:96, kick:'1', label:'Business understanding — aké rozhodnutie riešime',
+  d:{co:'Problém sa definuje v jazyku biznisu, nie dát. Čo sa zmení, keď to budeme vedieť?',
+     priklad:'„Má sa navolávanie na opustené košíky robiť vždy, alebo len na určité segmenty?“',
+     otazka:'Typická chyba: krok sa preskočí a začne sa dátami. Vznikne report, ktorý nikto nepoužije.',
+     kto:'Biznis vlastník', tags:['CRISP-DM']}},
+ {id:'c2', kind:'process', x:450, y:40, w:250, h:96, kick:'2', label:'Data understanding — čo vlastne máme',
+  d:{co:'Prieskum dostupných dát, ich kvality, granularity a histórie. Obojsmerná šípka s krokom 1 nie je dekorácia — pochopenie dát mení zadanie.',
+     priklad:'Zistenie, že z 982 košíkov je 12 označených ako predaných, zmenilo otázku z „ktorý model“ na „prečo nezapisujeme výsledok“.',
+     otazka:'Koľko rokov histórie reálne máme v jednotlivých systémoch?',
+     kto:'Dáta + biznis', tags:['obojsmerné']}},
+ {id:'c3', kind:'process', x:820, y:40, w:250, h:96, kick:'3', label:'Data preparation — čistenie a featury',
+  d:{co:'Zvyčajne najdlhší krok. Spájanie identít, čistenie duplicít, tvorba príznakov.',
+     priklad:'Spojenie magic_customer_id, manago_contact_id a daktela_contact_id na jednu osobu.',
+     otazka:'Tu sa naplno prejaví, či identita funguje. Ak nie, projekt zastane práve tu.',
+     kto:'Dáta', status:'red', tags:['identita']}},
+ {id:'c4', kind:'process', x:820, y:230, w:250, h:96, kick:'4', label:'Modeling — voľba a trénovanie modelu',
+  d:{co:'Obojsmerná šípka s prípravou dát: model odhalí, že chýba príznak, a vraciame sa.',
+     priklad:'Baseline logistická regresia, potom gradient boosted trees (XGBoost / LightGBM).',
+     otazka:'Máme baseline, voči ktorému model porovnávame? Bez neho nevieme, či je dobrý.',
+     kto:'Analytika', tags:['obojsmerné']}},
+ {id:'c5', kind:'hub', x:450, y:230, w:250, h:96, kick:'5 · tu sa cyklus vetví', label:'Evaluation — je to dosť dobré pre biznis?',
+  d:{co:'Z vyhodnotenia vedú dve cesty. Buď je výsledok dosť dobrý a ide sa nasadzovať, alebo nie je a vraciame sa na začiatok s lepšou otázkou.',
+     priklad:'Neposudzuje sa AUC, ale Expected Value: 40 % klient s maržou 500 € je hodnotnejší než 80 % klient s maržou 100 €.',
+     otazka:'Kto rozhoduje, ktorou z tých dvoch ciest sa ide? Ak to nie je určené vopred, model uviazne v „skoro hotový“.',
+     kto:'Biznis + analytika', tags:['EV','rozcestie']}},
+ {id:'c6', kind:'process', x:80, y:230, w:250, h:96, kick:'6', label:'Deployment — nasadenie do reálneho procesu',
+  d:{co:'Skóre samo o sebe nemá hodnotu. Má ju až vtedy, keď zmení niečiu akciu.',
+     priklad:'Skóre → SALESmanago → kampaň, alebo skóre → volací zoznam predajcu.',
+     otazka:'Kde presne to predajca uvidí? Ak musí otvoriť ďalšie okno, nepoužije to.',
+     kto:'IT + predaj', tags:['aktivácia']}},
+ {id:'c9', kind:'concept', x:80, y:470, w:990, h:96, kick:'príklad na jednom reálnom projekte',
+  label:'Opustené košíky — ako ten istý cyklus vyzeral u nás',
+  d:{co:'Tento príklad ukazuje, prečo sa nezačína modelom. Kým sme sa dostali k otázke „aký model“, cyklus nás dvakrát vrátil na začiatok.',
+     priklad:'Zaujímavé je, kde sa to zastavilo: nie na algoritme, ale na tom, či vôbec vieme správne zmerať výsledok.',
+     otazka:'Kým nevieme, či CART naozaj skončil ako PURCHASE, nemá zmysel optimalizovať model ani proces navolávania.',
+     kto:'Maťo Fedor',
+     pod:[['1 · Business understanding','Má sa navolávanie na opustené košíky robiť vždy, alebo len na určité segmenty? Tvrdilo sa, že vždy, a že konverzia je 5-7 %.'],
+          ['2 · Data understanding','Pozreli sme sa na dáta: z 982 košíkov je ako predaných označených 12, teda 1,2 %. Iná analýza ukázala okolo 30 %. Tri čísla pre tú istú vec.'],
+          ['→ späť na krok 1','Otázka sa zmenila. Už to nie je „ktorý model“, ale „vieme vôbec správne zmerať outcome?“ Toto je ten návrat, ktorý má CRISP-DM zakreslený obojsmernou šípkou.'],
+          ['3 · Data preparation','Párovanie CART dát na booking databázu Magicu — zistiť, či predaj vznikol neskôr a nikto ho nenapároval na pôvodný košík.'],
+          ['4 · Modeling','Až tu má zmysel CART → PURCHASE do 7 dní. Baseline logistická regresia, potom gradient boosting.'],
+          ['5 · Evaluation','Nie „aké má AUC“, ale: keď má call centrum kapacitu na 200 hovorov a leadov je 5 000, vyberie model lepších 200 než dnešný postup?'],
+          ['6 · Deployment','Skóre sa dostane do volacieho zoznamu. A potom sa meria — a cyklus ide odznova.']],
+     tags:['príklad','CRISP-DM']}},
+
+ {id:'c8', kind:'question', x:80, y:380, w:990, h:64, kick:'a potom znova',
+  label:'Cyklus sa neuzatvára definitívne — nasadený model sa po čase prehodnocuje a vracia sa na začiatok',
+  d:{co:'Analytika nie je projekt s koncom. Je to iterácia — a to je normálne v každej firme, nie zlyhanie ani dôvod na frustráciu.',
+     priklad:'Správanie klientov sa mení, mení sa ponuka aj konkurencia. Model, ktorý fungoval vlani, nemusí fungovať dnes.',
+     otazka:'Máme dohodnutý interval, kedy sa každý nasadený model prehodnocuje?',
+     kto:'Analytika', tags:['iterácia']}},
+];
+const C_edges = [
+ {f:'c1',t:'c2'},{f:'c2',t:'c1',dash:true},
+ {f:'c2',t:'c3'},
+ {f:'c3',t:'c4'},{f:'c4',t:'c3',dash:true},
+ {f:'c4',t:'c5'},
+ {f:'c5',t:'c6',lab:'ÁNO → nasadiť'},
+ {f:'c5',t:'c1',lab:'NIE → späť na začiatok'},
+ {f:'c6',t:'c8',dash:true},{f:'c8',t:'c1',dash:true},{f:'c8',t:'c9',dash:true},
+];
+
+/* ---------------- LINKA S — systémy a dáta ---------------- */
+const S_nodes = [
+ {id:'g1', kind:'group', x:30, y:20, w:640, h:150, kick:'jedna spoločná databáza',
+  label:'Operačné jadro — Magic, web a Môj Názor zdieľajú tú istú databázu',
+  d:{co:'Tieto tri už dnes sedia nad spoločnou databázou. To je najsilnejší existujúci základ, ktorý máme.',
+     priklad:'Payload z Magicu do Môj Názor je overený, funkčný dátový kontrakt: ContacterID, ProductCode, SalesChannel, OwnerID, termíny, destinácia.',
+     otazka:'Ak je toto už prepojené, prečo staviame Customer 360 od nuly a nie odtiaľto?',
+     kto:'IT', status:'green', tags:['Magic','web','Môj Názor']}},
+
+ {id:'s1', kind:'data', x:55, y:80, w:190, h:72, kick:'master dáta', label:'Magic / Magic2G — bookingy, ponuky, platby',
+  d:{co:'Autoritatívny zdroj pre bookingy a master dáta o osobe. Booking pravdu nekopírujeme z CRM ani z marketingu.',
+     priklad:'Overený kontrakt polí už existuje — netreba ho vymýšľať nanovo.',
+     otazka:'Ktoré atribúty zákazníka vlastní Magic a ktoré nie? To zatiaľ nie je zapísané.',
+     kto:'IT', status:'amber', tags:['master','R-011']}},
+ {id:'s4', kind:'data', x:265, y:80, w:190, h:72, kick:'správanie', label:'Web / App — vyhľadávania, košíky, eventy',
+  d:{co:'Chceme surové eventy, nie agregáty. „Klient bol 12× na webe“ je bezcenné.',
+     priklad:'10:02 vyhľadávanie → 10:03 filter → 10:04 hotel → 10:12 cena → 10:14 košík.',
+     otazka:'Aké tracking dnes reálne beží a ukladá sa surovo?',
+     kto:'Web', status:'red', tags:['eventy']}},
+ {id:'s6', kind:'data', x:475, y:80, w:170, h:72, kick:'spätná väzba', label:'Môj Názor — dotazníky po ceste',
+  d:{co:'Jediný komponent, ktorý už dnes funguje ako celý reťazec zdroj → ingescia → kanonické dáta → aktivácia.',
+     priklad:'Stabilné ID otázok naprieč verziami formulára; verzia sa fixuje pri odoslaní.',
+     otazka:'Prečo to nepoužívame ako referenčnú implementáciu pre ostatné zdroje?',
+     kto:'Produkt', status:'green', tags:['R-020']}},
+
+ {id:'s2', kind:'data', x:700, y:80, w:200, h:72, kick:'samostatný systém', label:'Daktela — hovory, transkripty, tickety, chaty',
+  d:{co:'Kontaktné centrum. Stojí mimo operačného jadra — preto je synchronizácia s Magicom samostatný projekt.',
+     priklad:'Pozor: existujú dve nekompatibilné zadania — surová ingescia vs. týždenné reportovacie exporty.',
+     otazka:'Ktoré zadanie ide na stretnutie s Daktelou? Týždenný agregát sa nedá rozbaliť späť.',
+     kto:'IT + CC', status:'amber', tags:['R-010','konflikt']}},
+
+ {id:'g2', kind:'group', x:940, y:20, w:480, h:150, kick:'marketingové dáta',
+  label:'Marketingové platformy → Data Studio',
+  d:{co:'Všetky marketingové zdroje sa integrujú do jedného miesta. V prvom kroku len online kanály.',
+     priklad:'Druhý krok: pridať marketingu pohľad na dáta z Daktely a ďalších zdrojov.',
+     otazka:'Prvá fáza môže bežať nezávisle. Druhá čaká na Daktelu — je to takto dohodnuté?',
+     kto:'Marketing', status:'amber', tags:['Data Studio']}},
+ {id:'s5', kind:'data', x:965, y:80, w:200, h:72, kick:'akvizícia', label:'Google / Meta / SEO — náklady a atribúcia',
+  d:{co:'Dve rôzne granularity: touchpoint na klienta a kampaň × deň na náklady.',
+     priklad:'Platformy si pripisujú o 20–30 % viac konverzií, než spôsobili.',
+     otazka:'V Google sa používa najmä search, ďalšie možnosti sú nevyužité. Vieme spojiť click ID s neskorším bookingom? A koľko stojí akvizícia cez pobočku?',
+     kto:'Marketing', status:'red', tags:['#3','#4','CPA']}},
+ {id:'s3', kind:'data', x:1185, y:80, w:210, h:72, kick:'aktivácia', label:'SALESmanago — kampane, e-maily, súhlasy',
+  d:{co:'Má byť aktivačná vrstva, nie ML databáza ani systém záznamu.',
+     priklad:'Doteraz skôr plošné než segmentované aktivity, potenciál je nedostatočne využitý a komunikácia zo strany dodávateľa je slabá. Návrh: rozdeliť stretnutia s dodávateľom na technologický a marketingovo-predajný prúd.',
+     otazka:'Čo presne dnes v Managu máme, v akej granularite a koľko rokov histórie?',
+     kto:'Marketing', status:'red', tags:['aktivácia']}},
+
+ {id:'p1', kind:'hub', x:340, y:210, w:760, h:78, kick:'jadro', label:'SATUR dátová platforma → CRM / Customer 360',
+  d:{co:'Jedna zdieľaná vrstva. Surové dáta si zachovajú granularitu, kanonický model zjednotí entity, featury sa počítajú až nad tým.',
+     priklad:'Vrstvy: raw/landing → customer, identity, booking, traveller, hotel, offer, interaction, ticket, web_event → RFM, LTV, skóre.',
+     otazka:'Jedna PostgreSQL databáza s logickými schémami na začiatok? Kedy sa to má rozdeliť?',
+     kto:'IT / dáta', status:'red', tags:['architektúra']}},
+
+ {id:'x0', kind:'decision', x:90, y:210, w:220, h:78, kick:'blocker', label:'Identita — jedno person_id naprieč systémami',
+  d:{co:'Bez tohto sa nedá spojiť nič. Je to podmienka, nie jeden z projektov.',
+     priklad:'Dnes sa ľudia párujú cez e-mail a o tom, kto sa do databázy vôbec dostane, rozhoduje pravidlo skryté v kóde.',
+     otazka:'Tri čísla na zmeranie: koľko ľudí sa do databázy nedostane, koľko e-mailov je na viacerých osobách, koľko bookingov zdieľa kontaktný e-mail.',
+     kto:'IT / dáta', status:'red', tags:['R-001','R-002','R-003']}},
+
+ {id:'a1', kind:'concept', x:180, y:350, w:180, h:62, kick:'aktivácia', label:'Predaj — volací zoznam, karta klienta',
+  d:{co:'Skóre má hodnotu len tam, kde predajca reálne pracuje.', priklad:'Prioritizovaný zoznam podľa očakávanej marže, nie podľa pravdepodobnosti.', otazka:'Zobrazí sa to v Daktele, alebo v ďalšom okne?', kto:'Predaj', tags:[]}},
+ {id:'a2', kind:'concept', x:380, y:350, w:180, h:62, kick:'aktivácia', label:'Marketing — segmenty a kampane',
+  d:{co:'Segment vypočítaný centrálne, aktivovaný v Managu.', priklad:'Lojálni čakajúci na sezónu → priama ponuka → meranie výsledku.', otazka:'Vidia pobočky a CC, aké kampane klient dostal?', kto:'Marketing', status:'red', tags:[]}},
+ {id:'a3', kind:'concept', x:580, y:350, w:180, h:62, kick:'aktivácia', label:'Produkt — dopyt, hodnotenia, kontrakting',
+  d:{co:'Stratený dopyt a hodnotenia vstupujú do nákupných rozhodnutí.', priklad:'Ktoré hotely a termíny nakúpiť budúcu sezónu.', otazka:'Kto tieto výstupy dnes číta a mení podľa nich objednávku?', kto:'Produkt', tags:[]}},
+ {id:'a4', kind:'concept', x:780, y:350, w:180, h:62, kick:'aktivácia', label:'Servis — kontext klienta priamo v Daktele',
+  d:{co:'Cieľ: agent nemusí otvárať druhý systém.', priklad:'Nevolať klientovi ponuku, ktorú si už kúpil iným kanálom.', otazka:'Vie profil v Daktele zobraziť externý kontext?', kto:'CC', status:'amber', tags:[]}},
+ {id:'a5', kind:'concept', x:980, y:350, w:180, h:62, kick:'aktivácia', label:'BI a AI — reporting, copiloty, chatbot',
+  d:{co:'Reporting je výstup z platformy, nie samostatná požiadavka na zdrojový systém.', priklad:'Týždenné štatistiky Daktely sa počítajú z ingestovaných dát, nie exportujú z Daktely.', otazka:'Súhlasíme s týmto poradím?', kto:'IT / dáta', tags:['dôležité']}},
+];
+const S_edges = [
+ {f:'s1',t:'p1'},{f:'s4',t:'p1'},{f:'s6',t:'p1'},{f:'s2',t:'p1',lab:'→ CRM'},{f:'s5',t:'p1',dash:true},{f:'s3',t:'p1',dash:true},
+ {f:'x0',t:'p1'},
+ {f:'p1',t:'a1'},{f:'p1',t:'a2'},{f:'p1',t:'a3'},{f:'p1',t:'a4'},{f:'p1',t:'a5'},
+ {f:'p1',t:'s3',dash:true},
+ {f:'s2',t:'g1',lab:'synchronizácia'},{f:'g1',t:'s2',dash:true},
+];
+
+/* ---------------- LINKA P — projekty, ktoré bežia naraz ---------------- */
+const PR_nodes = [
+ {id:'arch', kind:'concept', x:40, y:20, w:420, h:140, kick:'Maťo Fedor · vlastní ČO a PREČO',
+  label:'Architekt dátovej štruktúry — medzi biznisom a technickou implementáciou',
+  d:{co:'Kombinácia data architecta, product ownera pre dátovú a CRM oblasť a business analytics leadra. Drží celkový prehľad a dbá na to, aby sa dáta zbierali a prepájali systematicky.',
+     priklad:'Vlastní logiku: business potreba → use case → potrebné dáta → význam dát → granularita → business pravidlá → požadovaný výsledok.',
+     otazka:'Architekt má prehľad, ale nemá autoritu nad rozpočtami ani ľuďmi oddelení. Kde končí jeho slovo a začína rozhodnutie majiteľa projektu?',
+     kto:'Maťo Fedor',
+     ludia:[['Vlastník roly','Maťo Fedor'],
+            ['Schvaľuje a zadáva','vedenie — kto konkrétne?'],
+            ['Spolupracuje','IT, marketing, predaj, call centrum, pobočky']],
+     fazy:[['Zmapovať existujúce use casy','Maťo Fedor'],
+           ['Pripraviť vizualizáciu architektúry','Maťo Fedor'],
+           ['Zjednotiť koncept a koordináciu procesov medzi segmentáciou, call centrom a pobočkami — eliminovať duplicitu (automatické e-maily vs. telefonáty)','Maťo Fedor'],
+           ['Držať jednotnú architektúru naprieč všetkými projektmi nižšie','Maťo Fedor']],
+     tags:['rola']}},
+
+ {id:'shared', kind:'question', x:500, y:20, w:420, h:140, kick:'Integrácia dát · spoločná zodpovednosť',
+  label:'Master data, identita, dátový model, synchronizačné pravidlá, granularita',
+  d:{co:'Tu technické rozhodnutie priamo ovplyvňuje budúce biznisové možnosti. Preto to nemôže vlastniť ani jeden z dvoch sám.',
+     priklad:'Magic je master pre identitu a rezervácie. To ale neznamená, že každý atribút v Magicu navždy vyhrá — Daktela môže mať aktuálnejšie telefónne číslo, lebo klient včera volal z nového. Kto je master pre ktorý atribút je biznisové aj technické rozhodnutie naraz.',
+     otazka:'Ak sa táto vrstva nespraví dobre, každý ďalší use case bude znova riešiť to isté: ako vlastne spojíme tohto zákazníka medzi systémami? Ak sa spraví dobre, nový dashboard prestane byť integračným projektom.',
+     kto:'Maťo + Jozef spoločne',
+     ludia:[['Definuje význam a pravidlá','Maťo Fedor'],
+            ['Definuje technickú realizáciu','Jozef Granec'],
+            ['Rozhoduje pri spore','nepridelené — chýba sponzor']],
+     tags:['hranica rolí','identita']}},
+
+ {id:'itarch', kind:'concept', x:960, y:20, w:430, h:140, kick:'Jozef Granec · vlastní AKO',
+  label:'IT architektúra a technická realizovateľnosť',
+  d:{co:'Keď je zadané, že chceme históriu komunikácie z Daktely prepojiť so zákazníkom z Magicu, Jozef rieši, ako to technicky spraviť.',
+     priklad:'API, databázy, servery, autentifikácia, prístupové práva, synchronizácia, výkon, bezpečnosť, retry mechanizmy, monitoring, logovanie, formát a typy dát, integračný kód.',
+     otazka:'Hranica funguje obojsmerne: Maťo by nemal rozhodovať, akým frameworkom sa rieši polling. Jozef by nemal sám rozhodnúť, že „túto tabuľku nepotrebujeme“, kým nevie, na aký use case je určená.',
+     kto:'Jozef Granec',
+     ludia:[['Vlastník','Jozef Granec'],
+            ['Dodávatelia','Daktela, SALESmanago'],
+            ['Realizuje skripty','developer — kto? zatiaľ nepridelené']],
+     tags:['rola','IT']}},
+
+ {id:'pr0', kind:'process', x:40, y:200, w:300, h:118, kick:'predpoklad · prebieha',
+  label:'Forecom — externý CRM partner',
+  d:{co:'Česká firma, ktorá nám pomáha s procesom zavedenia CRM. NDA je podpísané, prvá fáza uzavretá.',
+     priklad:'Ďalšia fáza: workshop alebo séria workshopov, kde Forecom vlastnou metodikou hľadá use casy pre CRM naprieč oddeleniami.',
+     otazka:'Ako sa výstup z ich workshopov zlúči s naším use case listom? Ak vzniknú dva zoznamy, program sa rozdvojí.',
+     kto:'Jerguš Holeczy', tags:['externý partner','predpoklad'],
+     ludia:[['Vlastník projektu','Jerguš Holeczy'],
+            ['NDA','Maťo Fedor — hotovo'],
+            ['Realizuje workshopy','Forecom'],
+            ['Prispieva','oddelenia — ktoré presne a kto za každé?'],
+            ['Musí vedieť','vedenie, Maťo Fedor (architektúra)']],
+     fazy:[['NDA — podpísané','Martin · hotovo'],
+           ['Workshopy s oddeleniami — hľadanie use casov','Forecom + Martin'],
+           ['Zlúčenie výstupov s naším registrom use casov','Maťo Fedor'],
+           ['Návrh cieľového CRM procesu','Forecom']]}},
+
+ {id:'pr1', kind:'process', x:40, y:410, w:300, h:150, kick:'predpoklad · beží',
+  label:'Daktela — balík projektov (synchronizácia, personalizácia, transkripty)',
+  d:{co:'Magic drží master dáta. Treba dohodnúť pravidlá synchronizácie, prideliť unikátne ID zákazníkovi a vyriešiť duplicity.',
+     priklad:'Podmienky párovania typu: existuje telefónne číslo alebo e-mail, meno, priezvisko. Podľa nich sa určí, čo sa synchronizuje a čo ostáva len v pôvodnom systéme.',
+     otazka:'Kto vysvetlí hotové riešenie developerovi, ktorý bude skript reálne spúšťať a udržiavať?',
+     kto:'Maťo Fedor + Jozef Granec', tags:['predpoklad','identita'],
+     ludia:[['Vlastník','Maťo Fedor'],
+            ['Zadania pre IT a pre Daktelu','Jozef Granec'],
+            ['Review a workshop párovania','Ivana Martišíková'],
+            ['Realizuje skript','developer — kto? zatiaľ nepridelené'],
+            ['Dodávateľ','Daktela'],
+            ['Musí vedieť','call centrum, pobočky']],
+     pod:[['Synchronizácia Daktela ↔ Magic','pravidlá párovania, unikátne ID, duplicity — fázy nižšie'],
+          ['Personalizácia zákazníka (14. 5. 2026)','automatické zobrazenie informácií o zákazníkovi operátorovi okamžite po zazvonení — kompletný kontext ešte pred prijatím hovoru'],
+          ['Transkripty a prompty','štruktúrovaná extrakcia z hovorov: dôvod kontaktu, výsledok, námietky, signály — podklad pre use case #44 a ďalšie'],
+          ['Prenos dát do Power BI (SLA a kapacita CC)','reporting pre obchodnú poradu; POZOR — je to to isté zadanie ako surová ingescia, len s inou granularitou']],
+     fazy:[['Definovať, ktoré kontakty z ktorého systému sa synchronizujú a ktoré ostávajú len v danom systéme (Magic vs. Daktela) — cez podmienky: telefón/e-mail, meno, priezvisko','Maťo Fedor'],
+           ['Follow-up review definície','Jozef Granec, Ivana Martišíková'],
+           ['Workshop: systém párovania dát Daktela vs. Magic','Maťo Fedor (+ Jozef Granec, Ivana Martišíková)'],
+           ['Zadanie pre IT — čo zapísať do DB Daktela pre čistenie a implementáciu synchronizácie','Jozef Granec'],
+           ['Zadanie pre Daktelu — skript na spojenie a čistenie dát v Daktele s dátami z Magicu','Jozef Granec'],
+           ['Definovanie pravidiel synchronizácie','Martin + Jozef Granec'],
+           ['Technické riešenie: ako to bude vyzerať, kto spúšťa skript, ktorý developer je zodpovedný','nepridelené'],
+           ['Vysvetlenie riešenia zodpovednému developerovi','nepridelené']]}},
+
+ {id:'pr2', kind:'process', x:400, y:410, w:300, h:150, kick:'čaká na dva predpoklady',
+  label:'CRM / Customer 360 — všetko o klientovi v jednej databáze',
+  d:{co:'Jedna synchronizovaná databáza so všetkými využiteľnými dátami o klientovi. Nie jedna veľká tabuľka — profil poskladaný z entít a histórie.',
+     priklad:'Obsahuje: dotazníky (Môj Názor), údaje o klientovi, metriky komunikácie (kedy bol posledný hovor alebo e-mail, koľkokrát za posledný rok), personalizáciu (kde v ceste je práve teraz, o čom sa naposledy hovorilo — z Daktely), a zo SALESmanaga e-mailovú komunikáciu, newslettery, kampane a reakcie na ne.',
+     otazka:'Ktoré tri veci z tohto zoznamu majú hodnotu už v prvej verzii? Zvyšok počká.',
+     kto:'Maťo Fedor + IT', tags:['Customer 360','jadro'],
+     ludia:[['Vlastník architektúry','Maťo Fedor'],
+            ['Realizuje','IT — kto konkrétne?'],
+            ['Vstup do zadania','Forecom + oddelenia'],
+            ['Používatelia','predaj, call centrum, pobočky, marketing'],
+            ['Sponzor','vedenie — kto?']],
+     fazy:[['Use casy z workshopov Forecomu','Forecom + Martin'],
+           ['Dokončená synchronizácia Daktela ↔ Magic','Martin + Jozef Granec'],
+           ['Definícia kanonického person_id a identity map','nepridelené'],
+           ['Prvá verzia profilu — tri najhodnotnejšie bloky','Maťo Fedor'],
+           ['Zobrazenie profilu tam, kde ľudia reálne pracujú','IT + predaj']]}},
+
+ {id:'pr4a', kind:'process', x:760, y:200, w:280, h:118, kick:'beží nezávisle',
+  label:'Marketing → Data Studio (fáza 1: online kanály)',
+  d:{co:'Integrácia marketingových platforiem do jedného miesta. V prvom kroku len online kanály.',
+     priklad:'Google, Meta, SEO — náklady, kampane, atribúcia na jednom mieste.',
+     otazka:'Táto fáza nečaká na nič. Beží alebo je odložená?',
+     kto:'Jerguš Holeczy', tags:['Data Studio'],
+     ludia:[['Vlastník','Jerguš Holeczy'],
+            ['Napojenie Google a Meta','Nina (marketing)'],
+            ['Konzultuje','Maťo Fedor (architektúra)']],
+     fazy:[['Napojenie Google a Meta','Nina (marketing)'],
+           ['Napojenie SEO dát','Nina (marketing)'],
+           ['Zjednotená taxonómia kampaní a UTM','Jerguš Holeczy + Nina'],
+           ['Prvý reporting pre marketing','Jerguš Holeczy']]}},
+
+ {id:'pr4b', kind:'process', x:760, y:410, w:280, h:150, kick:'čaká na Daktelu',
+  label:'Marketing → Data Studio (fáza 2: offline a Daktela)',
+  d:{co:'Marketingu chceme ukázať aj dáta z Daktely a ďalších zdrojov mimo online kanálov.',
+     priklad:'Až tu vzniká celkový obraz o akvizícii vrátane pobočiek a call centra — teda aj reálne CPA.',
+     otazka:'Toto je jediné miesto, kde sa dá odpovedať na „koľko stojí zákazník z pobočky“. Kedy to potrebujeme?',
+     kto:'Marketing + IT', tags:['CPA','závislosť'],
+     ludia:[['Vlastník','marketing — kto konkrétne?'],
+            ['Dáta z Daktely','Jozef Granec / IT'],
+            ['Náklady na pobočku a CC','financie — kto?'],
+            ['Konzultuje','Maťo Fedor']],
+     fazy:[['Dostupné dáta z Daktely','IT + CC'],
+           ['Definícia nákladu na pobočku a na CC','Marketing + financie'],
+           ['Výpočet CPA po kanáloch vrátane offline','Marketing'],
+           ['Napojenie na rozhodovanie o rozpočte','Marketing']]}},
+
+ {id:'pr5', kind:'process', x:1100, y:200, w:290, h:118, kick:'beží paralelne · teraz',
+  label:'Chatbot — testovanie a vyhodnotenie',
+  d:{co:'Aktuálny krok: testujeme vlastný chatbot — ako funguje, ako kvalitne odpovedá, aká je latencia a ďalšie parametre.',
+     priklad:'Až keď budeme vedieť, ako sa správa, dá sa doň integrovať riešenie s vektorovou databázou.',
+     otazka:'Aké sú prahové hodnoty? Čo považujeme za „dosť dobrú“ odpoveď a „dosť rýchlu“ odpoveď?',
+     kto:'Maťo Fedor + Jozef Granec', tags:['chatbot','evaluácia'],
+     ludia:[['Kvalita odpovedí a kritériá','Maťo Fedor'],
+            ['Technická časť, latencia, prevádzka','Jozef Granec'],
+            ['Musí vedieť','call centrum']],
+     fazy:[['Testovanie kvality odpovedí','Maťo Fedor'],
+           ['Testovanie latencie a technickej stránky','Jozef Granec'],
+           ['Definovanie kritérií kvality odpovede','Maťo Fedor'],
+           ['Rozhodnutie o integrácii vektorovej DB','Maťo Fedor + Jozef Granec']]}},
+
+ {id:'pr6', kind:'process', x:1100, y:410, w:290, h:150, kick:'paralelne · samostatne',
+  label:'Vektorová DB — hotelové fact sheety',
+  d:{co:'Samostatný use case: agenti dnes posielajú e-maily na centrálu a pýtajú sa na detaily ubytovania — špecifiká izieb a podobne. Toto chceme zautomatizovať.',
+     priklad:'Namiesto e-mailu na centrálu sa agent spýta nástroja, ktorý má fact sheety indexované a odpovie s kontextom.',
+     otazka:'Koľko takých e-mailov dnes reálne chodí? Bez tohto čísla nevieme, koľko to ušetrí ani či sa to oplatí.',
+     kto:'Maťo Fedor', tags:['knowledge base','automatizácia'],
+     ludia:[['Vlastník','Maťo Fedor'],
+            ['Dodá fact sheety','produkt — kto konkrétne?'],
+            ['Testuje na reálnych otázkach','agenti CC — kto ich vyberie?'],
+            ['Musí vedieť','centrála (tí, čo dnes odpovedajú na e-maily)']],
+     fazy:[['Zozbieranie a spracovanie hotelových fact sheetov','nepridelené'],
+           ['Indexácia do vektorovej DB','Maťo Fedor'],
+           ['Testovanie na reálnych otázkach agentov','CC + Martin'],
+           ['Prepojenie s chatbotom','Maťo Fedor'],
+           ['Meranie: počet e-mailov na centrálu pred a po','CC']]}},
+
+ {id:'pr5b', kind:'concept', x:1100, y:610, w:290, h:104, kick:'neskorší cieľ',
+  label:'Postupné nahradenie servisných hovorov',
+  d:{co:'Keď bude nástroj dosť dobrý, mal by pokryť aj servisné hovory, nielen interné otázky agentov.',
+     priklad:'Servisné hovory sú opakované a majú jasné odpovede — prvá vlna, ktorá sa dá automatizovať.',
+     otazka:'Klasifikácia dôvodu hovoru (#44) povie, aký podiel hovorov je vôbec servisných. Bez toho strieľame naslepo — a tá potrebuje transkripty z Daktely.',
+     kto:'CC + Maťo Fedor', tags:['#44','skrytá závislosť'],
+     ludia:[['Vlastník','Maťo Fedor'],
+            ['Rozhoduje o nasadení','vedúci call centra — kto?'],
+            ['Prispieva','agenti CC']],
+     fazy:[['Klasifikácia dôvodu hovoru z transkriptov','CC + dáta'],
+           ['Vyčíslenie podielu servisných hovorov','CC'],
+           ['Pilot na jednom type hovoru','CC + Martin']]}},
+
+ {id:'pr3', kind:'decision', x:400, y:200, w:300, h:118, kick:'paralelne · nič neblokuje',
+  label:'AI governance — pravidlá, ako sa AI vo firme zavádza',
+  d:{co:'Súbor pravidiel, nie technický projekt. Aké dáta môžu kam ísť, čo sa prioritizuje a prečo (heavy users), ako sa dodržiavajú pravidlá pri publikovaní AI obsahu, čo má vedieť každý, ako pristupujeme k vibe codingu.',
+     priklad:'Proces pre nový nástroj alebo funkciu: kto je biznis vlastník, ako sa schvaľuje, ako to zavedieme pod kontrolou.',
+     otazka:'Výstup z tohto projektu určí, ako budeme dáta analyzovať a akú AI budeme neskôr nad našimi dátami stavať. Ktoré tri pravidlá musia platiť už dnes, kým sa zvyšok dolaďuje?',
+     kto:'Maťo Fedor', tags:['governance','paralelne'],
+     ludia:[['Vlastník celého projektu','Maťo Fedor'],
+            ['Právne posúdenie','externí právnici — organizuje Maťo'],
+            ['Externý partner','hľadá sa — vyberá Maťo'],
+            ['Schvaľuje pravidlá','vedenie — kto?'],
+            ['Musí vedieť','všetci zamestnanci']],
+     fazy:[['Pravidlá pre dáta — čo môže kam ísť','Maťo Fedor'],
+           ['Pravidlá pre publikovanie AI obsahu','Maťo Fedor'],
+           ['Proces pre nový nástroj: biznis vlastník, schválenie, zavedenie','Maťo Fedor'],
+           ['Vibe coding — čo je povolené a za akých podmienok','Maťo Fedor'],
+           ['Prejsť, koho a ktorých procesov sa týka AI Act — čo treba zmeniť a implementovať','Maťo Fedor'],
+           ['Organizácia stretnutí s právnikmi','Maťo Fedor'],
+           ['Nájdenie externého partnera','Maťo Fedor'],
+           ['Školenie: čo má vedieť každý','Maťo Fedor']]}},
+
+ {id:'pr7', kind:'process', x:40, y:610, w:300, h:104, kick:'prebieha',
+  label:'Meranie a reporting marketingu',
+  d:{co:'Prebieha. Zavádza sa systematické meranie a vyhodnocovanie výkonu — doteraz Insights ukazovali návštevnosť a registrácie, ale nie zdroje ani príčiny nárastov.',
+     priklad:'Pri porovnaniach treba zohľadňovať rozpočty — Meta v auguste 4000 vs. 12000 minulý rok. Bez toho porovnanie klame.',
+     otazka:'Aktivity sú funkčné, ale nie sú prepojené do jedného celku. Čo je tá základná sada metrík, s ktorou začneme?',
+     kto:'Marketing', tags:['meranie','reporting'],
+     ludia:[['Vlastník','marketing — kto konkrétne?'],
+            ['Konzultuje','Maťo Fedor'],
+            ['Musí vedieť','vedenie, predaj']],
+     fazy:[['Definovať základnú sadu metrík','Marketing'],
+           ['Mesačný report s atribúciou zdrojov a zohľadnením rozpočtov','Marketing'],
+           ['Porovnanie medzi mesiacmi a medzi rokmi','Marketing'],
+           ['Konsolidovať plány jednotlivých oblastí do jedného','Marketing']]}},
+
+ {id:'pr8', kind:'process', x:400, y:610, w:300, h:104, kick:'štart 21. augusta',
+  label:'Automatizácia a personalizácia e-mailov',
+  d:{co:'Prechod od plošných predajných e-mailov k automatizovaným a personalizovaným kampaniam podľa správania a preferencií.',
+     priklad:'Prvý míting o automatizácii e-mailov: 21. augusta 2026 o 9:00. Prvá automatizovaná kampaň: žiadosť o spätnú väzbu po návrate z dovolenky.',
+     otazka:'Čo presne má automatizovaný e-mail zahŕňať a na akých dátach bude personalizácia stáť? Toto sa musí rozhodnúť skôr, než sa začne stavať.',
+     kto:'Marketing', tags:['SALESmanago','personalizácia'],
+     ludia:[['Vlastník','marketing — kto konkrétne?'],
+            ['Dodávateľ','SALESmanago'],
+            ['Koordinácia s CC a pobočkami','Maťo Fedor — aby sa nedublovali e-maily a telefonáty'],
+            ['Musí vedieť','call centrum, pobočky']],
+     fazy:[['Míting 21. 8. — definovať rozsah automatizovaného e-mailu','Marketing + Martin'],
+           ['Určiť dáta, na ktorých stojí personalizácia','Marketing + Martin'],
+           ['Vyčistiť a zostaviť databázu v Managu pre cielené kampane','Marketing'],
+           ['Segmentované aktivity namiesto plošných','Marketing'],
+           ['Experiment: hodnotový vs. predajný newsletter','Marketing'],
+           ['Ročný obsahový plán „365 activity“ s týždennými témami','Marketing']]}},
+
+];
+const PR_edges = [
+ {f:'arch',t:'shared'},{f:'itarch',t:'shared'},
+ {f:'pr0',t:'pr2',lab:'use casy z workshopov'},
+ {f:'pr1',t:'pr2',lab:'bez toho to nejde'},
+ {f:'pr1',t:'pr4b',dash:true},
+ {f:'pr4a',t:'pr4b'},
+ {f:'pr5',t:'pr6',dash:true,lab:'až po vyhodnotení'},
+ {f:'pr6',t:'pr5b'},
+ {f:'pr1',t:'pr5b',dash:true,lab:'#44 potrebuje transkripty'},
+ {f:'pr2',t:'pr8',dash:true,lab:'personalizácia potrebuje profil'},
+ {f:'pr7',t:'pr8',dash:true},
+];
+
+/* ---------------- zloženie liniek ---------------- */
+const LINKY = [
+ {id:'B', color:'#1C6FA8', name:'Zákaznícka cesta',
+  h2:'Linka B — biznis pohľad',
+  p:'Táto linka ukazuje dve veci naraz: <b>aké dáta o klientovi zbierame v ktorej fáze</b> a <b>aké use casy z nich vieme postaviť</b>. Čítaj ju zhora nadol — fáza → dáta → čo chceme vedieť → use case. Dole sú strategické témy, ktoré prechádzajú naprieč fázami.',
+  nodes:B_all, edges:B_edges, w:px(9)+40, h:960},
+
+ {id:'P', color:'#7A3E9D', name:'Projekty, ktoré bežia naraz',
+  h2:'Linka P — čo sa deje súčasne a čo na čo čaká',
+  p:'Hore je rozdelenie rolí: Maťo vlastní <b>čo a prečo</b>, Jozef vlastní <b>ako</b>, a v strede je vrstva, ktorú musia vlastniť spoločne — práve tá je dnes najdôležitejšia. Pod ňou osem workstreamov, ktoré bežia paralelne. Daktela je jeden balík — po rozkliknutí uvidíš projekty, ktoré v ňom bežia. Pri každom projekte je zoznam, kto v ňom akou rolou vystupuje; otázniky sú miesta, kde meno zatiaľ chýba. Plná šípka znamená „bez tohto to nejde ďalej“, prerušovaná „toto to zlepší, ale nezastaví“. CRM čaká na dva predpoklady — workshopy s Forecomom a synchronizáciu Daktela ↔ Magic. Všetko ostatné môže bežať teraz. Klikni na projekt a uvidíš jeho fázy a kto je za ne zodpovedný.',
+  nodes:PR_nodes.map(n=>({...n,detail:n.d})), edges:PR_edges, w:1440, h:750},
+
+ {id:'D', color:'#2A8460', name:'Dátová veda',
+  h2:'Linka D — čo znamená „analytika“',
+  p:'Hore: typy úloh a čím sa líšia. Dole: slučka, ktorou sa z objavovania stáva merateľná predikcia. Všetko sa začína jedinou otázkou — aké rozhodnutie sa má zlepšiť.',
+  nodes:D_nodes.map(n=>({...n,detail:n.d})), edges:D_edges, w:1450, h:430},
+
+ {id:'C', color:'#D4941F', name:'CRISP-DM cyklus',
+  h2:'Linka C — ako sa dátový projekt reálne robí',
+  p:'Štandardný priemyselný cyklus. Vyhodnotenie je rozcestie: ak je výsledok dosť dobrý, ide sa nasadzovať; ak nie, vraciame sa na začiatok s lepšou otázkou. Prerušované šípky sú návraty — nie sú zlyhanie, sú súčasť metódy.',
+  nodes:C_nodes.map(n=>({...n,detail:n.d})), edges:C_edges, w:1140, h:610},
+
+ {id:'S', color:'#6B7A85', name:'Systémy a dáta',
+  h2:'Linka S — odkiaľ dáta prichádzajú a kam idú',
+  p:'Magic, web a Môj Názor už dnes zdieľajú spoločnú databázu — to je existujúce jadro. Daktela stojí mimo neho, preto je jej synchronizácia samostatný projekt. Google, Meta a SEO patria k sebe ako marketingové dáta a smerujú do Data Studia. Financie sem nepatria, sú mimo CRM.',
+  nodes:S_nodes.map(n=>({...n,detail:n.d})), edges:S_edges, w:1460, h:440},
+
+];
+
+/* =========================== RENDERER =========================== */
+const canvas=document.getElementById('canvas'), intro=document.getElementById('intro'),
+      linesEl=document.getElementById('lines'), drawer=document.getElementById('drawer'),
+      scrim=document.getElementById('scrim');
+let active=0;
+
+LINKY.forEach((L,i)=>{
+  const b=document.createElement('button');
+  b.className='linebtn'; b.setAttribute('role','tab');
+  b.innerHTML=`<span class="dot" style="background:${L.color}"></span>${L.id} · ${L.name}`;
+  b.onclick=()=>select(i);
+  linesEl.appendChild(b);
+});
+
+function anchors(a,b){
+  const ac={x:a.x+a.w/2,y:a.y+a.h/2}, bc={x:b.x+b.w/2,y:b.y+b.h/2};
+  if(Math.abs(bc.y-ac.y) > Math.abs(bc.x-ac.x)*0.55){
+    return bc.y>ac.y ? [{x:ac.x,y:a.y+a.h},{x:bc.x,y:b.y}] : [{x:ac.x,y:a.y},{x:bc.x,y:b.y+b.h}];
+  }
+  return bc.x>ac.x ? [{x:a.x+a.w,y:ac.y},{x:b.x,y:bc.y}] : [{x:a.x,y:ac.y},{x:b.x+b.w,y:bc.y}];
+}
+
+function select(i){
+  active=i; const L=LINKY[i];
+  [...linesEl.children].forEach((b,j)=>b.setAttribute('aria-selected', j===i));
+  intro.innerHTML=`<h2>${L.h2}</h2><p>${L.p}</p>
+    <p class="hint">Klikni na ktorúkoľvek kartu — otvorí sa detail s príkladom zo Satura a otázkou na doriešenie.</p>`;
+  canvas.innerHTML=''; canvas.style.width=L.w+'px'; canvas.style.height=L.h+'px';
+
+  const NS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('width',L.w); svg.setAttribute('height',L.h);
+  svg.innerHTML=`<defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="${L.color}"/></marker></defs>`;
+  const map=Object.fromEntries(L.nodes.map(n=>[n.id,n]));
+  const labs=[];
+  (L.edges||[]).forEach(e=>{
+    const a=map[e.f], b=map[e.t]; if(!a||!b) return;
+    const [p,q]=anchors(a,b);
+    const mx=(p.x+q.x)/2, my=(p.y+q.y)/2;
+    const path=document.createElementNS(NS,'path');
+    path.setAttribute('d',`M${p.x},${p.y} Q${mx},${my} ${q.x},${q.y}`);
+    path.setAttribute('fill','none');
+    path.setAttribute('stroke',L.color);
+    path.setAttribute('stroke-width', e.dash?1.4:1.8);
+    path.setAttribute('opacity', e.dash?.5:.72);
+    if(e.dash) path.setAttribute('stroke-dasharray','5 5');
+    path.setAttribute('marker-end','url(#ar)');
+    svg.appendChild(path);
+    if(e.lab){
+      const t=document.createElement('div'); t.className='elab';
+      t.textContent=e.lab; t.style.left=mx+'px'; t.style.top=my+'px';
+      labs.push(t);
+    }
+  });
+  canvas.appendChild(svg);
+  labs.forEach(t=>canvas.appendChild(t));
+
+  const ordered=[...L.nodes].sort((a,b)=>(a.kind==='group'?0:1)-(b.kind==='group'?0:1));
+  ordered.forEach(n=>{
+    const el=document.createElement('button');
+    const KMAP={decision:'question',data:'concept',process:'concept'};
+    el.className='node '+(KMAP[n.kind]||n.kind);
+    el.style.cssText=`left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px`;
+    el.innerHTML=(n.kick?`<span class="kick">${n.kick}</span>`:'')+`<span class="lab">${n.label}</span>`;
+    el.onclick=()=>openNode(n);
+    canvas.appendChild(el);
+  });
+}
+
+function openNode(n){
+  const d=n.detail||{};
+  document.getElementById('dKick').textContent=(n.kick||'')+(d.kto?' · '+d.kto:'');
+  document.getElementById('dTitle').textContent=n.label;
+  const f=(cls,h,v)=>v?`<div class="field ${cls}"><h4>${h}</h4><p>${v}</p></div>`:'';
+  document.getElementById('dBody').innerHTML=
+    f('','Čo to je',d.co)+f('ex','Príklad zo Satura',d.priklad)+
+    (d.pojem?`<div class="field pojem"><h4>Ak je ti tento pojem nový</h4><p>${d.pojem}</p></div>`:'')+
+    f('q','Otázka na doriešenie',d.otazka)+
+    (d.ludia&&d.ludia.length?`<div class="field"><h4>Kto sa na tom podieľa</h4><table class="ludia">${
+        d.ludia.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div>`:'')+
+    (d.pod&&d.pod.length?`<div class="field"><h4>Projekty v tomto balíku</h4><ul class="pod">${
+        d.pod.map(f=>`<li><strong>${f[0]}</strong><span>${f[1]}</span></li>`).join('')}</ul></div>`:'')+
+    (d.fazy&&d.fazy.length?`<div class="field"><h4>Fázy a zodpovednosť</h4><ol class="fazy">${
+        d.fazy.map(f=>`<li><span>${f[0]}</span><em>${f[1]}</em></li>`).join('')}</ol></div>`:'')+
+    (d.tags&&d.tags.length?`<div class="field"><h4>Súvisí s</h4><div class="tagrow">${d.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div></div>`:'');
+  drawer.classList.add('on'); drawer.setAttribute('aria-hidden','false'); scrim.classList.add('on');
+}
+function shut(){drawer.classList.remove('on');drawer.setAttribute('aria-hidden','true');scrim.classList.remove('on')}
+document.getElementById('close').onclick=shut; scrim.onclick=shut;
+document.onkeydown=e=>{if(e.key==='Escape')shut()};
+
+select(0);
+</script>
